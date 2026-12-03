@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Simulador de interferencia de Young y difracción por un cabello. Analiza las medidas de tu práctica de óptica.">
+  <title>Interferencias de Young · Laboratorio de óptica</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#contenido">Saltar al simulador</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a href="#contenido" class="brand">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        <span>Laboratorio de óptica<small>Física I · FIC–UNI</small></span>
+      </a>
+      <a href="#metodo" class="header-link">Método y fuentes</a>
+    </div>
+  </header>
+
+  <main id="contenido" class="shell">
+    <section class="intro" aria-labelledby="titulo">
+      <p class="eyebrow">Simulador de laboratorio</p>
+      <h1 id="titulo">Interferencias <em>de Young</em></h1>
+      <p class="subtitle">Recrea las franjas del láser y analiza tus propias mediciones.</p>
+    </section>
+
+    <nav class="experiments" aria-label="Montaje experimental">
+      <div class="segmented">
+        <button type="button" aria-pressed="true" data-mode="young">Doble rendija</button>
+        <button type="button" aria-pressed="false" data-mode="hair">Difracción por cabello</button>
+      </div>
+      <button id="reset" class="text-button reset" type="button"><span aria-hidden="true">↺</span> <span id="reset-label">Cargar datos del informe</span></button>
+    </nav>
+
+    <div class="lab-grid">
+      <section class="card parameters" aria-labelledby="parameters-title">
+        <h2 id="parameters-title">Parámetros del montaje</h2>
+        <div class="field">
+          <label for="distance">Distancia a la pantalla <span>L</span></label>
+          <div class="input-wrap"><input id="distance" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="form-message"><span aria-hidden="true">m</span><span class="sr-only">metros</span></div>
+        </div>
+        <div id="slit-field" class="field">
+          <label for="slit">Separación entre rendijas <span>d</span></label>
+          <div class="input-wrap"><input id="slit" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="form-message"><span aria-hidden="true">mm</span><span class="sr-only">milímetros</span></div>
+        </div>
+        <div class="field">
+          <label for="reference" id="reference-label">Longitud de onda de referencia <span>λ</span></label>
+          <div class="input-wrap"><input id="reference" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="form-message"><span aria-hidden="true">nm</span><span class="sr-only">nanómetros</span></div>
+        </div>
+        <button id="use-young" class="text-button transfer" type="button" hidden>Usar media de doble rendija</button>
+        <p class="form-note" id="form-message" role="status">Puedes usar coma o punto decimal.</p>
+      </section>
+
+      <section class="screen card" aria-labelledby="screen-title">
+        <div class="screen-head">
+          <div>
+            <p class="eyebrow">Simulación en vivo</p>
+            <h2 id="screen-title">Pantalla de observación</h2>
+          </div>
+          <div id="source-controls" class="segmented screen-source" role="group" aria-label="Longitud de onda usada en la simulación">
+            <button type="button" aria-pressed="true" data-source="mean">Media medida</button>
+            <button type="button" aria-pressed="false" data-source="reference">Referencia</button>
+          </div>
+        </div>
+        <div class="screen-viz">
+          <canvas id="pattern" role="img" aria-label="Patrón simulado sobre la pantalla"></canvas>
+          <canvas id="intensity" role="img" aria-label="Perfil de intensidad relativa frente a la posición"></canvas>
+          <p id="screen-empty" class="screen-empty" hidden></p>
+        </div>
+        <div class="screen-footer">
+          <span><i class="line-key" aria-hidden="true"></i> Intensidad relativa</span>
+          <span id="simulation-readout">—</span>
+        </div>
+      </section>
+    </div>
+
+    <section class="stats-grid" aria-label="Resultados calculados">
+      <article class="card stat featured"><p id="primary-label">Longitud de onda media</p><p class="stat-number"><output id="mean">—</output> <small id="result-unit">nm</small></p><p id="mean-note" class="stat-note">Media experimental</p></article>
+      <article class="card stat"><p>Desviación muestral</p><p class="stat-number"><output id="deviation">—</output> <small id="deviation-unit">nm</small></p><p class="stat-note">Dispersión entre órdenes</p></article>
+      <article class="card stat" id="difference-card"><p>Diferencia porcentual</p><p class="stat-number"><output id="difference">—</output> <small>%</small></p><p class="stat-note" id="difference-note">Respecto a la referencia</p></article>
+      <article class="card stat"><p id="spacing-label">Interfranja media medida</p><p class="stat-number"><output id="spacing">—</output> <small>cm</small></p><p class="stat-note" id="spacing-note">Posición del último máximo ÷ orden</p></article>
+    </section>
+
+    <div class="data-grid">
+      <section class="card measurements" aria-labelledby="measurements-title">
+        <h2 id="measurements-title">Mediciones</h2>
+        <p id="measurement-help" class="section-note">Ingresa la distancia desde el máximo central a cada máximo brillante.</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th scope="col">Orden <i>m</i></th><th scope="col">Posición <i>y</i> (cm)</th><th scope="col">Intervalo (cm)</th><th scope="col" id="estimate-heading">λ (nm)</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table></div>
+        <div class="table-actions">
+          <button id="add" class="text-button" type="button"><span aria-hidden="true">＋</span> Agregar orden</button>
+          <button id="remove" class="text-button" type="button"><span aria-hidden="true">−</span> Quitar último</button>
+        </div>
+        <p id="reading-message" class="form-note reading-message" role="status" hidden></p>
+      </section>
+
+      <div class="chart-stack">
+        <section class="card chart" aria-labelledby="estimate-title">
+          <h2 id="estimate-title">Longitud de onda por orden</h2>
+          <div class="legend" id="estimate-legend"></div>
+          <canvas id="estimates-chart" role="img" aria-label="Longitud de onda por orden"></canvas>
+        </section>
+        <section class="card chart" aria-labelledby="position-title">
+          <h2 id="position-title">Posición de los máximos</h2>
+          <div class="legend" id="position-legend"></div>
+          <canvas id="positions-chart" role="img" aria-label="Posiciones medidas y simuladas frente al orden"></canvas>
+        </section>
+      </div>
+    </div>
+
+    <section id="metodo" class="card method" aria-labelledby="metodo-titulo">
+      <h2 id="metodo-titulo">Método y fuentes</h2>
+      <div class="method-grid">
+        <div>
+          <h3>Doble rendija</h3>
+          <p>Ubica el máximo central como origen. Introduce <i>L</i>, <i>d</i> y las distancias positivas a los máximos brillantes de orden <i>m</i>. Para ángulos pequeños, cada máximo permite estimar una longitud de onda.</p>
+          <p class="equation">λ<sub>m</sub> ≈ y<sub>m</sub> d / (m L)</p>
+          <p>La interfranja teórica es λL/d. Los máximos aparecen en múltiplos de esa distancia y los mínimos a mitad de camino entre ellos. La pantalla simula dos rendijas estrechas de igual amplitud.</p>
+        </div>
+        <div>
+          <h3>Difracción por cabello</h3>
+          <p>Ingresa la longitud de onda del láser y las distancias positivas a los mínimos oscuros, medidas perpendicularmente al cabello. Según el principio de Babinet, los mínimos ocupan las posiciones de los de una rendija de ancho equivalente.</p>
+          <p class="equation">a<sub>m</sub> ≈ m λ L / y<sub>m</sub></p>
+          <p>El informe describe el montaje con <i>L</i> = 2,56 m. Las casillas de posición empiezan vacías porque el informe no proporciona valores para los mínimos.</p>
+        </div>
+      </div>
+      <p class="sources"><strong>Fuentes</strong> · <cite>Interferencias de Young</cite>, guía de laboratorio de Física I, FIC–UNI, 2026-2, pp. 1–3. <cite>Interferencias de Young PC 4</cite>, informe de laboratorio, secciones 3, 5 y 6.</p>
+    </section>
+  </main>
+  <footer class="site-footer shell"><span>Interferencias de Young</span><span>Física I · Laboratorio virtual</span></footer>
+</body>
+</html>
